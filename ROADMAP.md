@@ -10,6 +10,23 @@ Roadmapa zakłada rozwój iteracyjny: ponieważ kluczowe artefakty MVP już istn
 
 ---
 
+## Najbliższy odbiór aplikacji i powiązania badawcze
+
+**Wersja przeglądu:** 1.0.0 · **Data:** 2026-12-03
+
+Ta sekcja porządkuje kolejność odbioru. Poniższe etapy strategiczne pozostają bez zmian, a [BACKLOG](BACKLOG.md) nadal utrzymuje statusy zadań. `roving_oddball` i jego [przewodnik](docs/roving_oddball_guide.md) już istnieją. Celem nie jest nowy symulator, lecz odtwarzalny przebieg i czytelna interpretacja.
+
+| Priorytet | Wynik | Warunek odbioru |
+| --- | --- | --- |
+| P0 | Zweryfikować konfigurację, seed i oś zdarzeń jednego `roving_oddball` (I1). | Jedna konfiguracja prowadzi do raportu trial-by-trial; sprawdzić deterministyczną sekwencję i oddzielić zdarzenia protokołu od interpretacji sygnału. |
+| P0 | Zestawić `healthy`, `disorder` i `lesion` przy tym samym bodźcu i seedzie (I2). | Przekazać konfiguracje, metadane, tabelę porównawczą i ograniczenia. Rozdzielić różnice związane z profilem od zmian losowego wejścia. |
+| P1 | Doprecyzować kryteria zgodności benchmarków i reguły interpretacji (I3). | Dla każdej metryki podać źródło i próg lub kryterium jakościowe; zapisać także niezgodność. Profile modelu nie są diagnozami ani pomiarem klinicznym. |
+| P1/P2 | Na zweryfikowanym scenariuszu oprzeć presety Qt i pakiet dydaktyczny (I4). Ocenę kosztu SNN (I5) i nowe rozszerzenia zostawić po odbiorze raportu. | Jedna lekcja działa bez edycji YAML; GUI nie dubluje silnika. Nowy backend wymaga osobnego porównania stabilności i kosztu. |
+
+[app-eeg-mne](https://github.com/MatPomGit/app-eeg-mne) może dostarczyć oddzielny przykład dydaktyczny ERP CORE P3, nie walidację modelu. [app-eeg-neurolyze](https://github.com/MatPomGit/app-eeg-neurolyze) obsługuje akwizycję i kontrolę jakości; nie należy przypisywać sygnałom symulowanym statusu pomiaru. [lib-sim](https://github.com/MatPomGit/lib-sim/blob/main/ROADMAP.md) nie zastępuje silnika aplikacji. Opcjonalny wspólny format prezentacji z `lib-plot` rozważyć dopiero dla konkretnego odbiorcy po sprawdzeniu zgodności na jednej próbce. Nie dodawać zależności wykonawczych w ramach samego porządkowania roadmapy.
+
+---
+
 ## 2. Wizja produktu
 
 `neuro_sim` ma ewoluować z demonstratora procesów poznawczych do **wieloskalowej platformy symulacji mózgu** dla dydaktyki, eksploracji hipotez i porównań scenariuszy klinicznych.
