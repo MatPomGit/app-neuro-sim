@@ -12,16 +12,16 @@ Roadmapa zakłada rozwój iteracyjny: ponieważ kluczowe artefakty MVP już istn
 
 ## Najbliższy odbiór aplikacji i powiązania badawcze
 
-**Wersja przeglądu:** 1.0.0 · **Data:** 2026-12-03
+**Wersja przeglądu:** 1.0.1 · **Data:** 2026-12-03
 
 Ta sekcja porządkuje kolejność odbioru. Poniższe etapy strategiczne pozostają bez zmian, a [BACKLOG](BACKLOG.md) nadal utrzymuje statusy zadań. `roving_oddball` i jego [przewodnik](docs/roving_oddball_guide.md) już istnieją. Celem nie jest nowy symulator, lecz odtwarzalny przebieg i czytelna interpretacja.
 
 | Priorytet | Wynik | Warunek odbioru |
 | --- | --- | --- |
 | P0 | Zweryfikować konfigurację, seed i oś zdarzeń jednego `roving_oddball` (I1). | Jedna konfiguracja prowadzi do raportu trial-by-trial; sprawdzić deterministyczną sekwencję i oddzielić zdarzenia protokołu od interpretacji sygnału. |
-| P0 | Zestawić `healthy`, `disorder` i `lesion` przy tym samym bodźcu i seedzie (I2). | Przekazać konfiguracje, metadane, tabelę porównawczą i ograniczenia. Rozdzielić różnice związane z profilem od zmian losowego wejścia. |
+| P0 | Zestawić `healthy`, `disorder` i `lesion` przy tym samym bodźcu i seedzie (I2). | Potwierdzić `same_sequence: true`. Przekazać konfiguracje, metadane i tabelę habituacji, readaptacji, amplitudy i latencji z ograniczeniami interpretacji. |
 | P1 | Doprecyzować kryteria zgodności benchmarków i reguły interpretacji (I3). | Dla każdej metryki podać źródło i próg lub kryterium jakościowe; zapisać także niezgodność. Profile modelu nie są diagnozami ani pomiarem klinicznym. |
-| P1/P2 | Na zweryfikowanym scenariuszu oprzeć presety Qt i pakiet dydaktyczny (I4). Ocenę kosztu SNN (I5) i nowe rozszerzenia zostawić po odbiorze raportu. | Jedna lekcja działa bez edycji YAML; GUI nie dubluje silnika. Nowy backend wymaga osobnego porównania stabilności i kosztu. |
+| P1/P2 | Odebrać istniejącą lekcję Qt i eksport pakietu dydaktycznego na zweryfikowanym `roving_oddball` (I4). Ocenę kosztu SNN (I5) i nowe rozszerzenia zostawić po odbiorze raportu. | Uruchomić lekcję bez edycji YAML i sprawdzić w wyeksportowanym pakiecie raport, konfigurację, seed, metadane i wykresy. GUI nie dubluje silnika. |
 
 [app-eeg-mne](https://github.com/MatPomGit/app-eeg-mne) może dostarczyć oddzielny przykład dydaktyczny ERP CORE P3, nie walidację modelu. [app-eeg-neurolyze](https://github.com/MatPomGit/app-eeg-neurolyze) obsługuje akwizycję i kontrolę jakości; nie należy przypisywać sygnałom symulowanym statusu pomiaru. [lib-sim](https://github.com/MatPomGit/lib-sim/blob/main/ROADMAP.md) nie zastępuje silnika aplikacji. Opcjonalny wspólny format prezentacji z `lib-plot` rozważyć dopiero dla konkretnego odbiorcy po sprawdzeniu zgodności na jednej próbce. Nie dodawać zależności wykonawczych w ramach samego porządkowania roadmapy.
 
@@ -610,19 +610,17 @@ raport pokazuje oczekiwany kierunek zmian i zakres zaufania.
 
 ### 10.4. Priorytet D — ulepszenie desktopowego GUI i przepływu nauczyciela
 
-**Cel:** prowadzący może przeprowadzić zajęcia bez edycji kodu, a GUI pozostaje
-cienką warstwą nad konfiguracją i silnikiem.
+**Cel:** odebrać istniejący przepływ od wyboru lekcji i presetu PySide6 do
+trybu nauczyciela i eksportu pakietu zajęciowego. Katalog i eksport są już
+zaimplementowane (BL-GUI-01 i BL-EDU-01–03 w [BACKLOG](BACKLOG.md)).
 
 **Zakres prac:**
 
-- rozwinąć wybór presetów YAML w GUI PySide6 o polskie opisy celu, oczekiwanych
-  obserwacji, ograniczeń i powiązanej lekcji;
-- dodać widok porównania profili z tym samym seedem i jasnym wskazaniem
-  różnic;
-- rozbudować tryb nauczyciela o kroki: hipoteza, uruchomienie, obserwacja,
-  interpretacja, ograniczenia i pytania kontrolne;
-- zapewnić eksport pakietu zajęciowego: raport, karta pracy, konfiguracja,
-  metadane uruchomienia i wykresy;
+- uruchomić referencyjny `roving_oddball` z katalogu lekcji bez edycji YAML;
+- sprawdzić przejście od widoku nauczyciela do raportu i porównania profili
+  na wspólnej sekwencji;
+- sprawdzić zawartość eksportu: raport, karta pracy, konfiguracja, seed,
+  metadane uruchomienia i wykresy; poprawiać tylko wykazane braki;
 - nie dodawać nowych przepływów `tkinter`; nowe elementy desktopowe rozwijać
   wyłącznie w PySide6/Qt.
 
@@ -664,7 +662,7 @@ wyjaśnić wpływ nowej złożoności.
 | I1 | trial-by-trial timeline dla `roving_oddball` | testy raportu i protokołu zadania |
 | I2 | porównanie healthy/disorder/lesion na wspólnym seedzie | uruchomienie trzech konfiguracji i tabela metryk |
 | I3 | kalibracja progów profili i rejestru walidacji | testy benchmark metadata oraz kontrola raportu |
-| I4 | GUI presetów i tryb nauczyciela oparty o lekcje | testy Qt, statyczna kontrola zależności GUI |
+| I4 | odbiór istniejącej lekcji Qt i eksportu pakietu | przebieg `roving_oddball` bez edycji YAML, kontrola pakietu i zależności GUI |
 | I5 | pomiar kosztu SNN `report_only` vs `closed_loop` | raport czasu wykonania i stabilności sygnałów |
 
 ### 10.7. Zasady ograniczające zakres
