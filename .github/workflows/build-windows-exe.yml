@@ -12,6 +12,10 @@ name: Budowanie EXE dla Windows
           - "3.10"
           - "3.11"
           - "3.12"
+      export-artifact:
+        description: "Udostępnij tymczasowy ZIP (wymaga zgody storage)"
+        type: boolean
+        default: false
       publish-release:
         description: "Opublikuj wynik jako trwały GitHub Release"
         required: true
@@ -25,7 +29,6 @@ name: Budowanie EXE dla Windows
 
 permissions:
   contents: write
-  actions: write
 
 jobs:
   build-windows-exe:
@@ -42,7 +45,14 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: ${{ inputs.python-version }}
-          cache: pip
+
+      - name: Require storage approval for export
+        if: inputs.export-artifact || inputs.publish-release
+        env:
+          STORAGE_APPROVED: ${{ vars.ACTIONS_STORAGE_APPROVED }}
+        shell: pwsh
+        run: |
+          if ($env:STORAGE_APPROVED -ne "true") { throw "Storage export not approved" }
 
       - name: Zainstaluj zależności aplikacji i PyInstaller
         run: |
@@ -78,13 +88,20 @@ jobs:
             exit 2
           }
 
+      - name: Check ZIP storage budget
+        if: inputs.export-artifact || inputs.publish-release
+        shell: pwsh
+        run: |
+          if ((Get-Item artifact/NeuroSim-Windows.zip).Length -gt 100MB) { throw "ZIP exceeds 100 MiB" }
+
       - name: Udostępnij artefakt do pobrania
+        if: inputs.export-artifact && !inputs.publish-release && vars.ACTIONS_STORAGE_APPROVED == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: NeuroSim-Windows-${{ github.run_number }}
           path: artifact/NeuroSim-Windows.zip
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 1
 
       - name: Wylicz SHA-256
         if: ${{ inputs.publish-release }}
@@ -93,7 +110,7 @@ jobs:
           (Get-FileHash artifact/NeuroSim-Windows.zip -Algorithm SHA256).Hash.ToLower() + "  NeuroSim-Windows.zip" | Out-File -Encoding ascii artifact/SHA256SUMS.txt
 
       - name: Opublikuj trwały GitHub Release
-        if: ${{ inputs.publish-release }}
+        if: inputs.publish-release && vars.ACTIONS_STORAGE_APPROVED == 'true'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.release-tag }}
@@ -102,21 +119,3 @@ jobs:
           files: |
             artifact/NeuroSim-Windows.zip
             artifact/SHA256SUMS.txt
-
-      - name: Usuń przejściowy artefakt Actions po wydaniu
-        if: ${{ success() && inputs.publish-release }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh api --paginate \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" \
-            --jq '.artifacts[] | select(.workflow_run.id == ${{ github.run_id }}) | .id' \
-          | while read -r artifact_id; do
-              [ -z "$artifact_id" ] && continue
-              gh api --method DELETE \
-                -H "X-GitHub-Api-Version: 2022-11-28" \
-                "repos/${GITHUB_REPOSITORY}/actions/artifacts/$artifact_id"
-            done

@@ -1000,3 +1000,7 @@ Jeżeli repozytorium nie pozwala odpowiedzieć na to pytanie, nie spełnia minim
 ## GitHub Actions cost policy
 
 Agents must follow [`.github/ACTIONS_POLICY.md`](.github/ACTIONS_POLICY.md). Multi-version tests and Windows packaging are manual on `main`. Only minimal hosted lint on `main` may run automatically if introduced with an explicit budget and path filter; no PR or non-main CI.
+
+## Polityka przechowywania danych (v1.0.0)
+
+Zero-spend. Preferuj aktualizację istniejących plików; maks. 5 nowych śledzonych plików na PR bez osobnej zgody. Nie commituj buildów, cache, logów, zrzutów, duplikatów ani tymczasowych wyników. Zachowuj wymagane źródła i dowody naukowe; dane duże lub chronione trzymaj w zatwierdzonym magazynie lokalnym, nie usuwaj automatycznie. CI domyślnie nie przesyła artefaktów diagnostycznych ani cache; zakaz zrzutów/filmów/trace Playwright i `site-visual-checks`. Dopuszczone artefakty: jawna zgoda, potwierdzone saldo Actions Storage poniżej 75%, retencja 1 dzień, maks. 10 MiB łącznie na run przed uploadem. Przy nieznanym saldzie lub >=75% nie przesyłaj. Wymagane pakiety instalacyjne i GitHub Pages tylko jako osobno zatwierdzony wyjątek z jawnym limitem i retencją 1 dzień; nie duplikuj Release i Actions artifact. Zmienna repo `ACTIONS_STORAGE_APPROVED=true` jest wyłącznie ręcznym potwierdzeniem właściciela po kontroli salda, nie pomiarem; domyślnie brak zgody, usuń flagę po zatwierdzonym run. Nie uruchamiaj płatnych kontroli. Raportuj liczbę nowych plików i wyjątki w PR.
