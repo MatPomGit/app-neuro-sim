@@ -16,6 +16,10 @@ name: Budowanie EXE dla Windows
         description: "Udostępnij tymczasowy ZIP (wymaga zgody storage)"
         type: boolean
         default: false
+      storage-approved:
+        description: Confirm storage below 75% and approve this run only
+        type: boolean
+        default: false
       publish-release:
         description: "Opublikuj wynik jako trwały GitHub Release"
         required: true
@@ -45,14 +49,16 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: ${{ inputs.python-version }}
+          package-manager-cache: false
 
       - name: Require storage approval for export
         if: inputs.export-artifact || inputs.publish-release
         env:
-          STORAGE_APPROVED: ${{ vars.ACTIONS_STORAGE_APPROVED }}
+          STORAGE_APPROVED: ${{ inputs.storage-approved }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
         shell: pwsh
         run: |
-          if ($env:STORAGE_APPROVED -ne "true") { throw "Storage export not approved" }
+          if ($env:STORAGE_APPROVED -ne "true" -or $env:RUN_ATTEMPT -ne "1") { throw "Storage export not approved" }
 
       - name: Zainstaluj zależności aplikacji i PyInstaller
         run: |
@@ -81,12 +87,15 @@ jobs:
 
       - name: Waliduj żądanie trwałego wydania
         if: ${{ inputs.publish-release }}
+        env:
+          RELEASE_TAG: ${{ inputs.release-tag }}
         shell: bash
         run: |
-          test -n "${{ inputs.release-tag }}" || {
-            echo "::error::release-tag jest wymagany przy publish-release=true"
+          if ! [[ "$RELEASE_TAG" =~ ^neurosim-v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
+            echo "::error::Invalid NeuroSim release tag"
             exit 2
-          }
+          fi
+          git check-ref-format "refs/tags/$RELEASE_TAG"
 
       - name: Check ZIP storage budget
         if: inputs.export-artifact || inputs.publish-release
@@ -95,7 +104,7 @@ jobs:
           if ((Get-Item artifact/NeuroSim-Windows.zip).Length -gt 100MB) { throw "ZIP exceeds 100 MiB" }
 
       - name: Udostępnij artefakt do pobrania
-        if: inputs.export-artifact && !inputs.publish-release && vars.ACTIONS_STORAGE_APPROVED == 'true'
+        if: inputs.export-artifact && !inputs.publish-release && inputs.storage-approved && github.run_attempt == 1
         uses: actions/upload-artifact@v7
         with:
           name: NeuroSim-Windows-${{ github.run_number }}
@@ -110,7 +119,7 @@ jobs:
           (Get-FileHash artifact/NeuroSim-Windows.zip -Algorithm SHA256).Hash.ToLower() + "  NeuroSim-Windows.zip" | Out-File -Encoding ascii artifact/SHA256SUMS.txt
 
       - name: Opublikuj trwały GitHub Release
-        if: inputs.publish-release && vars.ACTIONS_STORAGE_APPROVED == 'true'
+        if: inputs.publish-release && inputs.storage-approved && github.run_attempt == 1
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.release-tag }}
